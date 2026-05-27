@@ -41,6 +41,12 @@
         th { text-align: left; padding: 18px 15px; color: var(--text-main); border-bottom: 2px solid var(--bg-body); font-weight: 700; background-color: #FAFBFC; }
         td { padding: 15px; border-bottom: 1px solid #F1F4F8; font-size: 0.9rem; }
         
+        .actions { display: flex; gap: 8px; }
+        .btn-icon { background: none; border: none; cursor: pointer; font-size: 1.1rem; transition: 0.2s; padding: 4px 8px; }
+        .btn-view { color: #27ae60; }
+        .btn-edit { color: #3498db; }
+        .btn-delete { color: #e74c3c; }
+
         /* MODALS */
         .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); display: none; justify-content: center; align-items: center; z-index: 1000; backdrop-filter: blur(4px); }
         .modal { background: white; padding: 30px; border-radius: 20px; width: 700px; max-width: 95%; max-height: 90vh; overflow-y: auto; }
@@ -51,6 +57,8 @@
         input, select { padding: 11px; border-radius: 8px; border: 1px solid var(--border); outline: none; font-size: 0.9rem; }
         input[readonly] { background-color: #F5F7FA; color: var(--text-sub); cursor: not-allowed; }
         
+        .detail-item { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px dashed var(--border); }
+        .detail-label { font-weight: 700; color: var(--text-sub); }
         .modal-footer { margin-top: 25px; display: flex; justify-content: flex-end; gap: 10px; }
         .btn-close { background: #E3E8EE; padding: 10px 20px; border-radius: 8px; border: none; cursor: pointer; font-weight: 600; color: var(--text-main); }
 
@@ -79,11 +87,11 @@
     <aside>
         <div class="sidebar-header"><i class="fas fa-shipping-fast"></i> Delivery System</div>
         <nav>
-            <div class="nav-item" onclick="showPage('khachhang')"><i class="fas fa-users"></i><span>Khách hàng</span></div>
-            <div class="nav-item" onclick="showPage('dongiao')"><i class="fas fa-box"></i><span>Đơn giao</span></div>
-            <div class="nav-item" onclick="showPage('nhanviengiao')"><i class="fas fa-motorcycle"></i><span>Nhân viên giao</span></div>
-            <div class="nav-item" onclick="showPage('sanpham')"><i class="fas fa-hamburger"></i><span>Sản phẩm</span></div>
-            <div class="nav-item active" onclick="showPage('baocao')"><i class="fas fa-chart-pie"></i><span>Báo cáo thống kê</span></div>
+            <div class="nav-item" onclick="showPage('page-khachhang', this)"><i class="fas fa-users"></i><span>Khách hàng</span></div>
+            <div class="nav-item" onclick="showPage('page-dongiao', this)"><i class="fas fa-box"></i><span>Đơn giao</span></div>
+            <div class="nav-item" onclick="showPage('page-nhanviengiao', this)"><i class="fas fa-motorcycle"></i><span>Nhân viên giao</span></div>
+            <div class="nav-item" onclick="showPage('page-sanpham', this)"><i class="fas fa-hamburger"></i><span>Sản phẩm</span></div>
+            <div class="nav-item active" onclick="showPage('page-baocao', this)"><i class="fas fa-chart-pie"></i><span>Báo cáo thống kê</span></div>
             <div class="nav-item" onclick="logout()"><i class="fas fa-sign-out-alt"></i><span>Đăng xuất</span></div>
         </nav>
     </aside>
@@ -133,15 +141,15 @@
                     <label>Đến ngày (Khoảng thời gian)</label>
                     <input type="date" id="filter-end">
                 </div>
-                <button class="btn-add" onclick="fetchStatistics()"><i class="fas fa-sync"></i> Thống kê dữ liệu SQL</button>
+                <button class="btn-add" onclick="fetchStatistics()"><i class="fas fa-search"></i> Chọn để xem báo cáo thống kê</button>
             </div>
 
             <div class="report-tabs">
-                <button class="tab-btn active" onclick="showReportTab('donhang-stat')">1. Thống kê Đơn giao</button>
-                <button class="tab-btn" onclick="showReportTab('khachhang-stat')">2. Thống kê Khách hàng</button>
-                <button class="tab-btn" onclick="showReportTab('nhanvien-stat')">3. Thống kê Nhân viên</button>
-                <button class="tab-btn" onclick="showReportTab('sanpham-stat')">4. Thống kê Sản phẩm</button>
-                <button class="tab-btn" onclick="showReportTab('doanhthu-stat')">5. Báo cáo Doanh thu</button>
+                <button class="tab-btn active" onclick="showReportTab('tab-donhang-stat', this)">1. Thống kê Đơn giao</button>
+                <button class="tab-btn" onclick="showReportTab('tab-khachhang-stat', this)">2. Thống kê Khách hàng</button>
+                <button class="tab-btn" onclick="showReportTab('tab-nhanvien-stat', this)">3. Thống kê Nhân viên</button>
+                <button class="tab-btn" onclick="showReportTab('tab-sanpham-stat', this)">4. Thống kê Sản phẩm</button>
+                <button class="tab-btn" onclick="showReportTab('tab-doanhthu-stat', this)">5. Báo cáo Doanh thu</button>
             </div>
 
             <div id="tab-donhang-stat" class="report-panel active">
@@ -179,14 +187,61 @@
                 </div>
                 <div class="report-title-block"><i class="fas fa-trophy"></i> Phân tích hành vi Khách hàng đặc biệt</div>
                 <table style="margin-bottom: 20px;">
-                    <thead><tr><th>Tiêu chí phân tích biệt danh</th><th>Khách hàng</th><th>Chi tiết số đơn</th></tr></thead>
+                    <thead><tr><th>Tiêu chí phân tích</th><th>Khách hàng</th><th>Chi tiết số đơn</th></tr></thead>
                     <tbody>
                         <tr><td>Khách hàng có số lượng đơn nhiều nhất</td><td id="r2-max-don-ten">--</td><td id="r2-max-don-sl">0 đơn</td></tr>
                         <tr><td>Khách hàng có số đơn hủy nhiều nhất</td><td id="r2-max-huy-ten">--</td><td id="r2-max-huy-sl" style="color: #e74c3c;">0 đơn</td></tr>
                     </tbody>
                 </table>
+                <div class="report-title-block"><i class="fas fa-users-viewfinder"></i> Thống kê phân bổ khách hàng theo khu vực & địa chỉ</div>
+                <table>
+                    <thead><tr><th>Khu vực / Địa chỉ</th><th>Số lượng khách hàng</th><th>Tổng số đơn hàng phát sinh</th></tr></thead>
+                    <tbody id="r2-table-khuvuc"><tr><td colspan="3" style="text-align:center;">Chưa có dữ liệu</td></tr></tbody>
+                </table>
             </div>
+
+            <div id="tab-nhanvien-stat" class="report-panel">
+                <div class="stat-grid">
+                    <div class="stat-card"><h4>Tổng số nhân viên giao</h4><div class="value" id="r3-tong-nv">0</div></div>
+                    <div class="stat-card"><h4>Đang xử lý nhiều đơn nhất</h4><div class="value" id="r3-nv-ban">--</div></div>
+                </div>
+                <div class="report-title-block"><i class="fas fa-star"></i> Bảng đánh giá hiệu suất của từng nhân viên giao hàng</div>
+                <table>
+                    <thead><tr><th>Mã NV</th><th>Họ Tên</th><th>Số đơn đã nhận</th><th>Thành công</th><th>Bị hủy</th><th>Tỷ lệ thành công</th><th>Thời gian giao TB</th></tr></thead>
+                    <tbody id="r3-table-body"><tr><td colspan="7" style="text-align:center;">Chưa có dữ liệu</td></tr></tbody>
+                </table>
             </div>
+
+            <div id="tab-sanpham-stat" class="report-panel">
+                <div class="stat-grid">
+                    <div class="stat-card"><h4>Tổng số sản phẩm</h4><div class="value" id="r4-tong-sp">0</div></div>
+                    <div class="stat-card"><h4>Sản phẩm bán chạy nhất</h4><div class="value" id="r4-sp-hot" style="font-size:1.1rem; padding-top:5px;">--</div></div>
+                    <div class="stat-card"><h4>Sản phẩm ít được đặt nhất</h4><div class="value" id="r4-sp-e" style="font-size:1.1rem; padding-top:5px;">--</div></div>
+                </div>
+                <div class="report-title-block"><i class="fas fa-chart-bar"></i> Thống kê số lượng bán & doanh thu theo từng sản phẩm</div>
+                <table>
+                    <thead><tr><th>Mã SP</th><th>Tên Sản Phẩm</th><th>Loại sản phẩm</th><th>Trạng thái kinh doanh</th><th>Tổng SL bán</th><th>Doanh thu sản phẩm</th></tr></thead>
+                    <tbody id="r4-table-body"><tr><td colspan="6" style="text-align:center;">Chưa có dữ liệu</td></tr></tbody>
+                </table>
+            </div>
+
+            <div id="tab-doanhthu-stat" class="report-panel">
+                <div class="stat-grid">
+                    <div class="stat-card" style="border-left-color:#2ecc71;"><h4>Tổng doanh thu khoảng lọc</h4><div class="value" id="r5-tong-thu">0đ</div></div>
+                    <div class="stat-card"><h4>Giá trị đơn hàng trung bình</h4><div class="value" id="r5-val-tb">0đ</div></div>
+                    <div class="stat-card"><h4>Đơn hàng giá trị cao nhất</h4><div class="value" id="r5-val-max">0đ</div></div>
+                </div>
+                <div class="report-title-block"><i class="fas fa-wallet"></i> Thống kê doanh thu đóng góp nguồn</div>
+                <table>
+                    <thead><tr><th>Nhóm đối tượng phân tích doanh thu</th><th>Tên đối tượng mang lại doanh thu tốt nhất</th><th>Tổng doanh thu mang lại</th></tr></thead>
+                    <tbody>
+                        <tr><td>Theo Sản phẩm bán lẻ</td><td id="r5-top-sp">--</td><td id="r5-top-sp-val">0đ</td></tr>
+                        <tr><td>Theo Khách hàng chi tiêu</td><td id="r5-top-kh">--</td><td id="r5-top-kh-val">0đ</td></tr>
+                        <tr><td>Theo Nhân viên giao nhận</td><td id="r5-top-nv">--</td><td id="r5-top-nv-val">0đ</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </main>
 
     <div id="modal-form" class="modal-overlay">
@@ -197,9 +252,19 @@
                 <div id="form-fields" class="form-grid"></div>
                 <div class="modal-footer">
                     <button type="button" class="btn-close" onclick="closeModal()">Hủy</button>
-                    <button type="submit" class="btn-add">Lưu dữ liệu SQL</button>
+                    <button type="submit" class="btn-add">Lưu</button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <div id="modal-detail" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-title"><i class="fas fa-info-circle"></i> Chi tiết thực thể hệ thống</div>
+            <div id="detail-content"></div>
+            <div class="modal-footer">
+                <button class="btn-close" onclick="closeModal()">Đóng cửa sổ</button>
+            </div>
         </div>
     </div>
 
@@ -237,16 +302,32 @@
         };
 
         let currentType = 'baocao';
+        let currentData = [];
 
-        function showPage(type) {
-            currentType = type;
+        // Hàm chuyển đổi các trang thực thể chính ngoài Sidebar
+        function showPage(pageId, btn) {
+            currentType = pageId.replace('page-', '');
             document.querySelectorAll('.page-content').forEach(p => p.classList.remove('active'));
             document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-            document.getElementById('page-' + type).classList.add('active');
-            event.currentTarget.classList.add('active');
+            
+            document.getElementById(pageId).classList.add('active');
+            btn.classList.add('active');
+            
+            if (currentType !== 'baocao') {
+                renderTable();
+            }
         }
 
-        // ĐỔI TIÊU ĐỀ DỰA TRÊN THỰC THỂ KHÁCH HÀNG / ĐƠN HÀNG / NHÂN VIÊN
+        // Đã sửa: Hàm chuyển đổi giữa các tab báo cáo nhỏ (Nhận trực tiếp 'this' từ button)
+        function showReportTab(panelId, btn) {
+            document.querySelectorAll('.report-panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            
+            document.getElementById(panelId).classList.add('active');
+            btn.classList.add('active');
+        }
+
+        // Đã sửa: Cập nhật tiêu đề linh hoạt theo đúng yêu cầu phân loại thực thể
         function openAddModal(type) {
             const titleMap = {
                 khachhang: "Thêm thông tin khách hàng",
@@ -254,8 +335,6 @@
                 nhanviengiao: "Thêm thông tin nhân viên giao hàng",
                 sanpham: "Thêm thông tin sản phẩm"
             };
-            
-            // Thay đổi tiêu đề modal tương ứng với thực thể được bấm
             document.getElementById('modal-form-title').innerText = titleMap[type] || "Thêm thông tin mới";
 
             let html = '';
@@ -278,6 +357,43 @@
 
         function closeModal() {
             document.querySelectorAll('.modal-overlay').forEach(m => m.style.display = 'none');
+        }
+
+        async function fetchStatistics() {
+            const start = document.getElementById('filter-start').value;
+            const end = document.getElementById('filter-end').value;
+            
+            if(!start || !end) {
+                alert("Bạn ơi, nhớ chọn đầy đủ Khoảng thời gian (Từ ngày - Đến ngày) để kiểm tra nhé!");
+                return;
+            }
+
+            // Đổ text giả lập để kiểm thử hiển thị dữ liệu
+            document.getElementById('r1-tong-don').innerText = "154 đơn";
+            document.getElementById('r1-ty-le-thanh-cong').innerText = "92.4%";
+            document.getElementById('r1-tg-trung-binh').innerText = "28 phút";
+            document.getElementById('r1-st-chuanbi').innerText = "12";
+            document.getElementById('r1-st-danggiao').innerText = "18";
+            document.getElementById('r1-st-dagiao').innerText = "114";
+            document.getElementById('r1-st-huy').innerText = "10";
+            document.getElementById('r1-pay-cod').innerText = "98 đơn";
+            document.getElementById('r1-pay-ck').innerText = "56 đơn";
+            document.getElementById('r1-dia-chi-max').innerText = "Cổng số 1 - Trường Đại học Thương mại, Hồ Tùng Mậu, Mai Dịch, Cầu Giấy, Hà Nội";
+            
+            alert(`Đã nạp gói dữ liệu giả lập cho khoảng thời gian từ ${start} đến ${end}!`);
+        }
+
+        function renderTable() {
+            const fields = schema[currentType].filter(f => f.table);
+            const thead = document.getElementById('thead-' + currentType);
+            thead.innerHTML = `<tr>${fields.map(f => `<th>${f.label}</th>`).join('')}<th>Thao tác</th></tr>`;
+            
+            const tbody = document.getElementById('tbody-' + currentType);
+            tbody.innerHTML = `<tr><td colspan="${fields.length + 1}" style="text-align:center; color: var(--text-sub);">Chưa có dữ liệu kết nối API...</td></tr>`;
+        }
+
+        function logout() {
+            alert("Đăng xuất hệ thống!");
         }
     </script>
 </body>
