@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HỆ THỐNG QUẢN LÝ DỊCH VỤ GIAO HÀNG</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #E67E22; /* Màu cam Delivery năng động */
+            --secondary: #F39C12; 
+            --bg-body: #F5F7FA;
+            --bg-card: #FFFFFF; 
+            --text-main: #2C3E50; 
+            --text-sub: #7B8A97;
+            --border: #E3E8EE; 
+            --shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+        body { background-color: var(--bg-body); color: var(--text-main); display: flex; height: 100vh; overflow: hidden; }
+
+        /* SIDEBAR */
+        aside { width: 260px; background-color: var(--text-main); color: white; display: flex; flex-direction: column; }
+        .sidebar-header { padding: 35px 25px; font-size: 1.2rem; font-weight: 800; border-bottom: 1px solid rgba(255,255,255,0.1); color: var(--primary); text-transform: uppercase; letter-spacing: 1px; }
+        .nav-item { padding: 14px 25px; display: flex; align-items: center; cursor: pointer; transition: 0.3s; color: rgba(255,255,255,0.7); margin: 4px 15px; border-radius: 10px; }
+        .nav-item i { margin-right: 15px; width: 20px; }
+        .nav-item:hover, .nav-item.active { background-color: var(--primary); color: white; font-weight: 600; }
+
+        /* MAIN CONTENT */
+        main { flex: 1; overflow-y: auto; padding: 40px; display: flex; flex-direction: column; gap: 25px; }
+        .content-card { background: var(--bg-card); border-radius: 16px; box-shadow: var(--shadow); padding: 30px; display: none; border: 1px solid var(--border); }
+        .content-card.active { display: block; }
+
+        .table-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+        .btn-add { background: var(--primary); color: white; border: none; padding: 12px 24px; border-radius: 10px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: 0.2s; }
+        .btn-add:hover { background: #D35400; }
+
+        /* TABLES */
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th { text-align: left; padding: 18px 15px; color: var(--text-main); border-bottom: 2px solid var(--bg-body); font-weight: 700; background-color: #FAFBFC; }
+        td { padding: 15px; border-bottom: 1px solid #F1F4F8; font-size: 0.9rem; }
+        
+        /* MODALS */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); display: none; justify-content: center; align-items: center; z-index: 1000; backdrop-filter: blur(4px); }
+        .modal { background: white; padding: 30px; border-radius: 20px; width: 700px; max-width: 95%; max-height: 90vh; overflow-y: auto; }
+        .modal-title { font-size: 1.4rem; font-weight: 700; margin-bottom: 20px; color: var(--text-main); border-bottom: 2px solid var(--bg-body); padding-bottom: 10px; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .form-group { display: flex; flex-direction: column; gap: 5px; }
+        label { font-size: 0.85rem; font-weight: 700; color: var(--text-sub); }
+        input, select { padding: 11px; border-radius: 8px; border: 1px solid var(--border); outline: none; font-size: 0.9rem; }
+        input[readonly] { background-color: #F5F7FA; color: var(--text-sub); cursor: not-allowed; }
+        
+        .modal-footer { margin-top: 25px; display: flex; justify-content: flex-end; gap: 10px; }
+        .btn-close { background: #E3E8EE; padding: 10px 20px; border-radius: 8px; border: none; cursor: pointer; font-weight: 600; color: var(--text-main); }
+
+        /* STATS / REPORT STYLES */
+        .filter-section { display: flex; gap: 15px; align-items: flex-end; background: #fff; padding: 20px; border-radius: 12px; margin-bottom: 25px; border: 1px solid var(--border); }
+        .filter-group { display: flex; flex-direction: column; gap: 5px; }
+        .filter-group label { font-size: 0.85rem; font-weight: 600; color: var(--text-sub); }
+        .filter-group input { padding: 10px; border: 1px solid var(--border); border-radius: 8px; outline: none; }
+        
+        .report-tabs { display: flex; gap: 10px; margin-bottom: 25px; border-bottom: 2px solid var(--border); padding-bottom: 10px; overflow-x: auto; }
+        .tab-btn { background: none; border: none; padding: 10px 20px; font-weight: 600; color: var(--text-sub); cursor: pointer; border-radius: 8px; transition: 0.2s; white-space: nowrap; }
+        .tab-btn.active { background: var(--primary); color: white; }
+
+        .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 25px; }
+        .stat-card { background: #F8FAFC; padding: 20px; border-radius: 12px; border: 1px solid var(--border); border-left: 5px solid var(--primary); }
+        .stat-card h4 { color: var(--text-sub); font-size: 0.85rem; margin-bottom: 8px; text-transform: uppercase; }
+        .stat-card .value { font-size: 1.6rem; font-weight: 800; color: var(--text-main); }
+        
+        .report-panel { display: none; }
+        .report-panel.active { display: block; }
+        .report-title-block { margin: 20px 0 10px 0; color: var(--text-main); font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    </style>
+</head>
+<body>
+
+    <aside>
+        <div class="sidebar-header"><i class="fas fa-shipping-fast"></i> Delivery System</div>
+        <nav>
+            <div class="nav-item" onclick="showPage('khachhang')"><i class="fas fa-users"></i><span>Khách hàng</span></div>
+            <div class="nav-item" onclick="showPage('dongiao')"><i class="fas fa-box"></i><span>Đơn giao</span></div>
+            <div class="nav-item" onclick="showPage('nhanviengiao')"><i class="fas fa-motorcycle"></i><span>Nhân viên giao</span></div>
+            <div class="nav-item" onclick="showPage('sanpham')"><i class="fas fa-hamburger"></i><span>Sản phẩm</span></div>
+            <div class="nav-item active" onclick="showPage('baocao')"><i class="fas fa-chart-pie"></i><span>Báo cáo thống kê</span></div>
+            <div class="nav-item" onclick="logout()"><i class="fas fa-sign-out-alt"></i><span>Đăng xuất</span></div>
+        </nav>
+    </aside>
+
+    <main>
+        <div id="page-khachhang" class="page-content content-card">
+            <div class="table-header">
+                <h2>Quản lý Khách hàng (KHACHHANG)</h2>
+                <button class="btn-add" onclick="openAddModal('khachhang')"><i class="fas fa-plus"></i> Thêm thông tin khách hàng</button>
+            </div>
+            <table><thead id="thead-khachhang"></thead><tbody id="tbody-khachhang"></tbody></table>
+        </div>
+
+        <div id="page-dongiao" class="page-content content-card">
+            <div class="table-header">
+                <h2>Quản lý Đơn giao (DONGIAO)</h2>
+                <button class="btn-add" onclick="openAddModal('dongiao')"><i class="fas fa-plus"></i> Thêm thông tin đơn hàng</button>
+            </div>
+            <table><thead id="thead-dongiao"></thead><tbody id="tbody-dongiao"></tbody></table>
+        </div>
+
+        <div id="page-nhanviengiao" class="page-content content-card">
+            <div class="table-header">
+                <h2>Quản lý Nhân viên giao (NHANVIENGIAO)</h2>
+                <button class="btn-add" onclick="openAddModal('nhanviengiao')"><i class="fas fa-plus"></i> Thêm thông tin nhân viên giao hàng</button>
+            </div>
+            <table><thead id="thead-nhanviengiao"></thead><tbody id="tbody-nhanviengiao"></tbody></table>
+        </div>
+
+        <div id="page-sanpham" class="page-content content-card">
+            <div class="table-header">
+                <h2>Quản lý Sản phẩm (SANPHAM)</h2>
+                <button class="btn-add" onclick="openAddModal('sanpham')"><i class="fas fa-plus"></i> Thêm thông tin sản phẩm</button>
+            </div>
+            <table><thead id="thead-sanpham"></thead><tbody id="tbody-sanpham"></tbody></table>
+        </div>
+
+        <div id="page-baocao" class="page-content content-card active">
+            <div class="table-header"><h2>Báo cáo - Thống kê hệ thống</h2></div>
+
+            <div class="filter-section">
+                <div class="filter-group">
+                    <label>Từ ngày (Khoảng thời gian)</label>
+                    <input type="date" id="filter-start">
+                </div>
+                <div class="filter-group">
+                    <label>Đến ngày (Khoảng thời gian)</label>
+                    <input type="date" id="filter-end">
+                </div>
+                <button class="btn-add" onclick="fetchStatistics()"><i class="fas fa-sync"></i> Thống kê dữ liệu SQL</button>
+            </div>
+
+            <div class="report-tabs">
+                <button class="tab-btn active" onclick="showReportTab('donhang-stat')">1. Thống kê Đơn giao</button>
+                <button class="tab-btn" onclick="showReportTab('khachhang-stat')">2. Thống kê Khách hàng</button>
+                <button class="tab-btn" onclick="showReportTab('nhanvien-stat')">3. Thống kê Nhân viên</button>
+                <button class="tab-btn" onclick="showReportTab('sanpham-stat')">4. Thống kê Sản phẩm</button>
+                <button class="tab-btn" onclick="showReportTab('doanhthu-stat')">5. Báo cáo Doanh thu</button>
+            </div>
+
+            <div id="tab-donhang-stat" class="report-panel active">
+                <div class="stat-grid">
+                    <div class="stat-card"><h4>Tổng số đơn giao</h4><div class="value" id="r1-tong-don">0</div></div>
+                    <div class="stat-card"><h4>Tỷ lệ giao thành công</h4><div class="value" id="r1-ty-le-thanh-cong">0%</div></div>
+                    <div class="stat-card"><h4>Thời gian giao hàng TB</h4><div class="value" id="r1-tg-trung-binh">0 phút</div></div>
+                </div>
+                <div class="stat-grid">
+                    <div class="stat-card" style="border-left-color: #f1c40f;"><h4>Đang chuẩn bị</h4><div class="value" id="r1-st-chuanbi">0</div></div>
+                    <div class="stat-card" style="border-left-color: #3498db;"><h4>Đang giao</h4><div class="value" id="r1-st-danggiao">0</div></div>
+                    <div class="stat-card" style="border-left-color: #2ecc71;"><h4>Đã giao</h4><div class="value" id="r1-st-dagiao">0</div></div>
+                    <div class="stat-card" style="border-left-color: #e74c3c;"><h4>Hủy</h4><div class="value" id="r1-st-huy">0</div></div>
+                </div>
+                <div class="stat-grid">
+                    <div class="stat-card"><h4>Thanh toán COD</h4><div class="value" id="r1-pay-cod">0</div></div>
+                    <div class="stat-card"><h4>Chuyển khoản</h4><div class="value" id="r1-pay-ck">0</div></div>
+                    <div class="stat-card"><h4>Đơn nhanh nhất</h4><div class="value" id="r1-don-nhanh">--</div></div>
+                    <div class="stat-card"><h4>Đơn lâu nhất</h4><div class="value" id="r1-don-lau">--</div></div>
+                </div>
+                <div class="report-title-block"><i class="fas fa-map-marked-alt"></i> Địa chỉ có nhiều đơn giao nhất</div>
+                <p id="r1-dia-chi-max" style="font-weight: 600; padding-left: 5px; color: var(--primary);">Chưa có dữ liệu</p>
+                
+                <div class="report-title-block"><i class="fas fa-list-check"></i> Danh sách trạng thái đơn chi tiết</div>
+                <table>
+                    <thead><tr><th>Mã Đơn</th><th>Thời Gian Đặt</th><th>Địa Chỉ Giao</th><th>Tổng Tiền</th><th>Trạng Thái</th></tr></thead>
+                    <tbody id="r1-table-body"><tr><td colspan="5" style="text-align:center; color:var(--text-sub);">Vui lòng chọn khoảng thời gian và bấm lọc</td></tr></tbody>
+                </table>
+            </div>
+
+            <div id="tab-khachhang-stat" class="report-panel">
+                <div class="stat-grid">
+                    <div class="stat-card"><h4>Tổng số khách hàng</h4><div class="value" id="r2-tong-kh">0</div></div>
+                    <div class="stat-card"><h4>Số đơn TB / Khách</h4><div class="value" id="r2-don-tb">0</div></div>
+                </div>
+                <div class="report-title-block"><i class="fas fa-trophy"></i> Phân tích hành vi Khách hàng đặc biệt</div>
+                <table style="margin-bottom: 20px;">
+                    <thead><tr><th>Tiêu chí phân tích biệt danh</th><th>Khách hàng</th><th>Chi tiết số đơn</th></tr></thead>
+                    <tbody>
+                        <tr><td>Khách hàng có số lượng đơn nhiều nhất</td><td id="r2-max-don-ten">--</td><td id="r2-max-don-sl">0 đơn</td></tr>
+                        <tr><td>Khách hàng có số đơn hủy nhiều nhất</td><td id="r2-max-huy-ten">--</td><td id="r2-max-huy-sl" style="color: #e74c3c;">0 đơn</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            </div>
+    </main>
+
+    <div id="modal-form" class="modal-overlay">
+        <div class="modal">
+            <div id="modal-form-title" class="modal-title">Cập nhật thông tin</div>
+            <form id="main-form">
+                <input type="hidden" id="edit-index" value="-1">
+                <div id="form-fields" class="form-grid"></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-close" onclick="closeModal()">Hủy</button>
+                    <button type="submit" class="btn-add">Lưu dữ liệu SQL</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const schema = {
+            khachhang: [
+                { id: 'makh', label: 'MaKH', type: 'text', table: true },
+                { id: 'hoten', label: 'HoTen', type: 'text', table: true },
+                { id: 'sdt', label: 'SoDienThoai', type: 'text', table: true },
+                { id: 'diachi', label: 'DiaChi', type: 'text', table: true }
+            ],
+            dongiao: [
+                { id: 'madon', label: 'MaDon', type: 'text', table: true },
+                { id: 'tgdat', label: 'ThoiGianDat', type: 'datetime-local', table: true },
+                { id: 'dcgiao', label: 'DiaChiGiao', type: 'text', table: true },
+                { id: 'tongtien', label: 'TongTien', type: 'number', table: true, readonly: true },
+                { id: 'ttdon', label: 'TrangThaiDon', type: 'select', options: ['Đang chuẩn bị', 'Đang giao', 'Đã giao', 'Hủy'], table: true },
+                { id: 'httt', label: 'HinhThucThanhToan', type: 'select', options: ['Chuyển khoản', 'COD'], table: true },
+                { id: 'tgbd', label: 'TGBatDauGiao', type: 'datetime-local', table: false, readonly: true },
+                { id: 'tgkn', label: 'TGKhachNhan', type: 'datetime-local', table: false, readonly: true }
+            ],
+            nhanviengiao: [
+                { id: 'manv', label: 'MaNVGiao', type: 'text', table: true },
+                { id: 'hoten', label: 'HoTen', type: 'text', table: true },
+                { id: 'sdt', label: 'SoDienThoai', type: 'text', table: true },
+                { id: 'bienso', label: 'BienSoXe', type: 'text', table: true }
+            ],
+            sanpham: [
+                { id: 'masp', label: 'MaSP', type: 'text', table: true },
+                { id: 'tensp', label: 'TenSP', type: 'text', table: true },
+                { id: 'dongia', label: 'DonGia', type: 'number', table: true },
+                { id: 'loaisp', label: 'LoaiSanPham', type: 'select', options: ['món ăn', 'đồ uống'], table: true },
+                { id: 'ttkd', label: 'TrangThaiKinhDoanh', type: 'select', options: ['Đang kinh doanh', 'Tạm ngừng kinh doanh', 'Tạm hết hàng'], table: true }
+            ]
+        };
+
+        let currentType = 'baocao';
+
+        function showPage(type) {
+            currentType = type;
+            document.querySelectorAll('.page-content').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById('page-' + type).classList.add('active');
+            event.currentTarget.classList.add('active');
+        }
+
+        // ĐỔI TIÊU ĐỀ DỰA TRÊN THỰC THỂ KHÁCH HÀNG / ĐƠN HÀNG / NHÂN VIÊN
+        function openAddModal(type) {
+            const titleMap = {
+                khachhang: "Thêm thông tin khách hàng",
+                dongiao: "Thêm thông tin đơn hàng",
+                nhanviengiao: "Thêm thông tin nhân viên giao hàng",
+                sanpham: "Thêm thông tin sản phẩm"
+            };
+            
+            // Thay đổi tiêu đề modal tương ứng với thực thể được bấm
+            document.getElementById('modal-form-title').innerText = titleMap[type] || "Thêm thông tin mới";
+
+            let html = '';
+            schema[type].forEach(f => {
+                const isReadOnly = f.readonly ? 'readonly style="background:#eee"' : '';
+                html += `<div class="form-group">
+                            <label>${f.label}</label>`;
+                if (f.type === 'select') {
+                    html += `<select id="f-${f.id}">
+                                ${f.options.map(o => `<option value="${o}">${o}</option>`).join('')}
+                             </select>`;
+                } else {
+                    html += `<input type="${f.type}" id="f-${f.id}" ${isReadOnly}>`;
+                }
+                html += `</div>`;
+            });
+            document.getElementById('form-fields').innerHTML = html;
+            document.getElementById('modal-form').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.querySelectorAll('.modal-overlay').forEach(m => m.style.display = 'none');
+        }
+    </script>
+</body>
+</html>
